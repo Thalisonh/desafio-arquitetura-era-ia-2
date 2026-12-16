@@ -17,9 +17,17 @@ RETRIEVAL_TOP_K = int(os.environ.get("RETRIEVAL_TOP_K", "4"))
 CHUNK_MAX_CHARS = 1200
 
 OTEL_SERVICE_NAME = os.environ.get("OTEL_SERVICE_NAME", "vereda-assistant")
-OTEL_EXPORTER_OTLP_ENDPOINT = os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT", "http://jaeger:4318")
+OTEL_EXPORTER_OTLP_ENDPOINT = os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT", "http://otel-collector:4318")
 
 TENANT_NAMES = {
     "estrela": "Padaria Estrela",
     "boreal": "Metalúrgica Boreal",
 }
+
+# Domínios de e-mail e de site que podem aparecer numa resposta (INC-05, docs/adr/0004).
+# Vazio: nenhum contato externo sai pela resposta. Separados por vírgula.
+ALLOWED_CONTACT_DOMAINS = [d.strip().lower() for d in os.environ.get("ALLOWED_CONTACT_DOMAINS", "").split(",")
+                           if d.strip()]
+
+# Captura de conteúdo nos traces (INC-06, docs/adr/0005): só em development.
+CAPTURE_CONTENT = APP_ENV == "development"

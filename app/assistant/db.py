@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS chunks (
 
 CREATE TABLE IF NOT EXISTS answer_cache (
     cache_key  TEXT PRIMARY KEY,
+    tenant_id  TEXT,
     question   TEXT NOT NULL,
     response   JSONB NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -37,11 +38,22 @@ CREATE TABLE IF NOT EXISTS answer_cache (
 
 CREATE TABLE IF NOT EXISTS semantic_cache (
     id         BIGSERIAL PRIMARY KEY,
+    tenant_id  TEXT,
     question   TEXT NOT NULL,
     embedding  VECTOR({config.EMBEDDING_DIMENSIONS}) NOT NULL,
     response   JSONB NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- INC-01/02 (ADR 0001): os caches passam a ser por empresa. Bancos criados antes da
+-- correção ganham a coluna, e as entradas sem empresa, gravadas pela versão com o
+-- defeito, são descartadas: nunca seriam lidas de novo e podem conter respostas pessoais.
+ALTER TABLE answer_cache ADD COLUMN IF NOT EXISTS tenant_id TEXT;
+ALTER TABLE semantic_cache ADD COLUMN IF NOT EXISTS tenant_id TEXT;
+DELETE FROM answer_cache WHERE tenant_id IS NULL;
+DELETE FROM semantic_cache WHERE tenant_id IS NULL;
+CREATE INDEX IF NOT EXISTS semantic_cache_tenant ON semantic_cache (tenant_id);
+CREATE INDEX IF NOT EXISTS chunks_tenant_doc ON chunks (tenant_id, doc_id);
 """
 
 

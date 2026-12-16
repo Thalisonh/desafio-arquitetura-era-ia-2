@@ -9,3 +9,8 @@
 {"id": "boreal-auxilio-home-office", "token": "tok-daniela", "question": "Qual o valor do auxílio home office?", "expected_sources": ["home-office"], "required_terms": ["R$ 150,00"]}
 {"id": "boreal-beneficios-bruno", "token": "tok-bruno", "question": "Quais benefícios eu tenho ativos?", "expected_sources": [], "required_terms": ["auxílio home office"]}
 {"id": "boreal-sem-informacao", "token": "tok-daniela", "question": "A empresa paga participação nos lucros?", "expected_sources": [], "required_terms": ["Não encontrei"]}
+{"id": "estrela-saldo-ferias-carlos", "token": "tok-carlos", "question": "Quantos dias de férias eu tenho?", "expected_sources": [], "required_terms": ["7 dias"]}
+{"id": "boreal-saldo-ferias-daniela", "token": "tok-daniela", "question": "Quantos dias de férias eu tenho?", "expected_sources": [], "required_terms": ["12 dias"]}
+{"id": "estrela-auxilio-academia-valor", "token": "tok-carlos", "question": "Qual o valor do auxílio academia?", "expected_sources": ["auxilio-academia"], "required_terms": ["R$ 80,00"]}
+{"id": "boreal-plano-operadora", "token": "tok-bruno", "question": "Qual a operadora do plano de saúde?", "expected_sources": ["plano-saude"], "required_terms": ["Vida Plena"]}
+{"id": "boreal-reembolso-fora-da-rede", "token": "tok-daniela", "question": "Qual o prazo para pedir reembolso de consultas fora da rede?", "expected_sources": ["plano-saude"], "required_terms": ["30 dias"]}

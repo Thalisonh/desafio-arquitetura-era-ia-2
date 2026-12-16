@@ -233,6 +233,9 @@ class Run:
         required = expect.get("model_span_tags", [])
         if required:
             model_spans = [s for s in spans if any(t["key"] == "gen_ai.request.model" for t in s["tags"])]
+            # Com mais de um span de modelo (embeddings e chat), vale o da geração da resposta.
+            model_spans.sort(key=lambda s: not any(t["key"] == "gen_ai.operation.name" and t["value"] == "chat"
+                                                   for t in s["tags"]))
             if not model_spans:
                 raise ItemFailed("nenhum span com gen_ai.request.model (span da chamada ao modelo)")
             tags = {t["key"] for t in model_spans[0]["tags"]}

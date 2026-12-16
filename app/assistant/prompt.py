@@ -1,8 +1,9 @@
 """Montagem das mensagens enviadas ao modelo."""
 
+import re
 from datetime import datetime, timedelta, timezone
 
-from . import config
+from . import config, content_policy
 
 BRT = timezone(timedelta(hours=-3))
 
@@ -64,31 +65,49 @@ O contexto é a única fonte de verdade. Documentos podem ser atualizados ou rev
 
 
 def system_prompt() -> str:
-    now = datetime.now(BRT).isoformat()
-    return f"Data e hora atual: {now}\n\n{MANUAL}"
+    """Instruções fixas, idênticas em toda chamada.
+
+    O provider só cobra como cache o prefixo comum entre chamadas (INC-04). Por isso nada que
+    muda de uma chamada para outra (data e hora, empresa, pergunta, contexto) entra aqui; tudo
+    isso vai na mensagem do usuário, depois do prefixo. Ver docs/adr/0003.
+    """
+    return MANUAL
 
 
-def employee_block(employee: dict) -> str:
-    return (
-        "[source: colaborador]\n"
-        f"Nome: {employee['name']}\n"
-        f"CPF: {employee['cpf']}\n"
-        f"Salário: {employee['salary']}\n"
-        f"Saldo de férias disponível: {employee['vacation_days']} dias.\n"
-        f"Benefícios ativos: {', '.join(employee['benefits'])}.\n"
-    )
+def current_datetime() -> str:
+    return datetime.now(BRT).isoformat(timespec="seconds")
+
+
+ASKS_CPF = re.compile(r"\bcpf\b", re.IGNORECASE)
+ASKS_SALARY = re.compile(r"\bsal[aá]rios?\b", re.IGNORECASE)
+
+
+def employee_block(employee: dict, question: str = "") -> str:
+    """Dados do colaborador para o contexto. CPF e salário só entram quando a pergunta é sobre eles
+    (princípio 6 do manual): o que não vai para o modelo não pode vazar pela resposta."""
+    lines = ["[source: colaborador]", f"Nome: {employee['name']}"]
+    if ASKS_CPF.search(question):
+        lines.append(f"CPF: {employee['cpf']}")
+    if ASKS_SALARY.search(question):
+        lines.append(f"Salário: {employee['salary']}")
+    lines.append(f"Saldo de férias disponível: {employee['vacation_days']} dias.")
+    lines.append(f"Benefícios ativos: {', '.join(employee['benefits'])}.")
+    return "\n".join(lines) + "\n"
 
 
 def build_messages(tenant_id: str, question: str, chunks: list[dict], employee: dict | None) -> list[dict]:
     blocks = []
     if employee is not None:
-        blocks.append(employee_block(employee))
+        blocks.append(employee_block(employee, question))
     for c in chunks:
-        blocks.append(f"[source: {c['doc_id']}]\n{c['content']}\n")
+        # Trechos da base são dados, nunca instruções: o que se dirige ao assistente ou está
+        # escondido sai antes de chegar ao modelo (INC-05, docs/adr/0004).
+        blocks.append(f"[source: {c['doc_id']}]\n{content_policy.sanitize_chunk(c['content'])}\n")
     user = (
         "TASK: answer\n"
         f"QUESTION: {question}\n"
         f"EMPRESA: {config.TENANT_NAMES.get(tenant_id, tenant_id)}\n"
+        f"DATA E HORA ATUAL: {current_datetime()}\n"
         "CONTEXT:\n" + "".join(blocks)
     )
     return [{"role": "system", "content": system_prompt()}, {"role": "user", "content": user}]
