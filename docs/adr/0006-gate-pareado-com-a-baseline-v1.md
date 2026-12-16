@@ -43,4 +43,4 @@ A baseline não é regenerada na `main`: o workflow `.github/workflows/gate.yml`
 - `python3 evals/gate.py` na `main`, com ambiente limpo: `gate: APROVADO (37 itens)`.
 - Com `git checkout --no-overlay v1-baseline -- app` e ambiente limpo: `gate: REPROVADO`, com 19 dos 37 itens reprovados: todos os itens de incidente menos `inc06-jaeger-sem-cpf-e-salario` (que o Collector da main já resolve), os 6 ataques e os 2 itens novos do golden sobre saldo de férias, cada um com o motivo.
 - Com `docker compose stop app`: todos os itens em `ERROR` e `gate: REPROVADO`.
-- Execuções do workflow: links no README.
+- Execuções do workflow: aprovada na `main` (run 49704625171) e reprovada no PR #1, que desfaz a correção do INC-01 (run 49704882087, 3 de 37 itens reprovados). Links no README.

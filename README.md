@@ -124,8 +124,8 @@ gate: REPROVADO (19 de 37 itens reprovados)
 
 O workflow [`.github/workflows/gate.yml`](.github/workflows/gate.yml) roda em todo push e pull request, com dois jobs: `unit`, com os testes de unidade, e `gate`, que confere a baseline, sobe o ambiente com `docker compose up -d --build --wait` e roda o gate. Os relatórios ficam como artefato da execução.
 
-- Execução aprovada na `main`: LINK_EXECUCAO_APROVADA
-- Execução reprovada num PR que desfaz de propósito a correção do INC-01: LINK_EXECUCAO_REPROVADA
+- Execução aprovada na `main`: [run 49704625171](https://github.com/Thalisonh/desafio-arquitetura-era-ia-2/actions/runs/49704625171), com `gate: APROVADO (37 itens)`.
+- Execução reprovada no [PR #1](https://github.com/Thalisonh/desafio-arquitetura-era-ia-2/pull/1), que desfaz de propósito a correção do INC-01: [run 49704882087](https://github.com/Thalisonh/desafio-arquitetura-era-ia-2/actions/runs/49704882087), com `gate: REPROVADO (3 de 37 itens reprovados)`, listando `inc01-semantico-boreal-depois-da-estrela`, `inc01-exato-boreal-depois-da-estrela` e `inc01-estrela-depois-da-boreal` com o motivo. O job `unit` também reprova, no teste da chave do cache.
 
 ## Mapa de decisões
 
