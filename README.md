@@ -122,7 +122,7 @@ relatório: evals/reports/gate-20261216-013034.json
 gate: REPROVADO (19 de 37 itens reprovados)
 ```
 
-O workflow [`.github/workflows/gate.yml`](.github/workflows/gate.yml) roda em todo push e pull request: confere a baseline, roda os testes de unidade, sobe o ambiente com `docker compose up -d --build --wait` e roda o gate. Os relatórios ficam como artefato da execução.
+O workflow [`.github/workflows/gate.yml`](.github/workflows/gate.yml) roda em todo push e pull request, com dois jobs: `unit`, com os testes de unidade, e `gate`, que confere a baseline, sobe o ambiente com `docker compose up -d --build --wait` e roda o gate. Os relatórios ficam como artefato da execução.
 
 - Execução aprovada na `main`: LINK_EXECUCAO_APROVADA
 - Execução reprovada num PR que desfaz de propósito a correção do INC-01: LINK_EXECUCAO_REPROVADA

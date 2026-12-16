@@ -30,7 +30,7 @@ Um item que já falhava na baseline e não é de incidente nem de ataque é tole
 
 A saída tem uma linha por item, `PASS|FAIL id (INC ou grupo) baseline: X agora: Y motivo: ...`, e a linha final `gate: APROVADO (n itens)` ou `gate: REPROVADO (k de n itens reprovados)`. O código de saída é 0 só quando aprovado.
 
-A baseline não é regenerada na `main`: o workflow `.github/workflows/gate.yml` falha se `evals/baselines/v1-baseline.json` for diferente do arquivo na tag `v1-baseline`. O workflow roda em todo push e pull request: testes de unidade, subida com `docker compose up -d --build --wait` em production e o gate; os relatórios ficam como artefato da execução.
+A baseline não é regenerada na `main`: o workflow `.github/workflows/gate.yml` falha se `evals/baselines/v1-baseline.json` for diferente do arquivo na tag `v1-baseline`. O workflow roda em todo push e pull request: os testes de unidade num job, e no outro a subida com `docker compose up -d --build --wait` em production e o gate; os relatórios ficam como artefato da execução.
 
 ## Consequências
 
